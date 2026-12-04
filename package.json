@@ -1,0 +1,14 @@
+{
+  "name": "3d-model-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "smoke": "forma eval --strict --out examples/flange.glb --render examples/flange.png --draw examples/flange.svg examples/flange.forma"
+  },
+  "dependencies": {
+    "forma-3d": "0.4.5"
+  }
+}
