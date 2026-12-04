@@ -49,26 +49,36 @@ try {
 
   const cards = page.locator('.card');
   assert.equal(await cards.count(), catalog.length);
-  for (const card of await cards.all()) {
-    await card.click();
-    await page.waitForFunction(() => !document.querySelector('[data-action=right]').disabled);
-    assert.equal(await card.getAttribute('aria-pressed'), 'true');
-    for (const ext of ['glb', 'png']) {
-      const link = page.locator(`#download-${ext}`);
-      const event = page.waitForEvent('download');
-      await link.click();
-      const download = await event;
-      assert.equal(download.suggestedFilename(), await link.getAttribute('download'));
-      const bytes = await readFile(await download.path());
-      if (ext === 'glb') {
-        assert.equal(bytes.toString('ascii', 0, 4), 'glTF');
-        assert.equal(bytes.readUInt32LE(4), 2);
-        assert.equal(bytes.readUInt32LE(8), bytes.length);
-      } else {
-        assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
-        assert.equal(bytes.readUInt32BE(16), 768);
-        assert.equal(bytes.readUInt32BE(20), 768);
+  for (const item of catalog) {
+    // A fresh context prevents Chromium's automatic download quota from
+    // carrying over from the previous model.
+    const modelPage = await browser.newPage();
+    modelPage.on('pageerror', error => errors.push(error.message));
+    try {
+      await modelPage.goto(url);
+      const card = modelPage.getByRole('button', { name: item.name, exact: true });
+      await card.click();
+      await modelPage.waitForFunction(() => !document.querySelector('[data-action=right]').disabled);
+      assert.equal(await card.getAttribute('aria-pressed'), 'true');
+      for (const ext of ['glb', 'png']) {
+        const link = modelPage.locator(`#download-${ext}`);
+        const event = modelPage.waitForEvent('download');
+        await link.click();
+        const download = await event;
+        assert.equal(download.suggestedFilename(), await link.getAttribute('download'));
+        const bytes = await readFile(await download.path());
+        if (ext === 'glb') {
+          assert.equal(bytes.toString('ascii', 0, 4), 'glTF');
+          assert.equal(bytes.readUInt32LE(4), 2);
+          assert.equal(bytes.readUInt32LE(8), bytes.length);
+        } else {
+          assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+          assert.equal(bytes.readUInt32BE(16), 768);
+          assert.equal(bytes.readUInt32BE(20), 768);
+        }
       }
+    } finally {
+      await modelPage.close();
     }
   }
 
