@@ -1,0 +1,6 @@
+units("mm")
+plate = box(96, 62, 9)
+  | bevel(vertical, 6, segs=3)
+  | cut(cyl(15, 20, segs=48))
+  | cut(cyl(4, 20), at=[(-35,-20,0),(-35,20,0),(35,-20,0),(35,20,0)])
+  | mat("Jade", color=(0.24, 0.65, 0.53), metallic=0.3, roughness=0.44)

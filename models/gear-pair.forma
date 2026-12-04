@@ -1,0 +1,11 @@
+units("mm")
+module = 2.5
+drive_teeth = 22
+pinion_teeth = 12
+distance = module * (drive_teeth + pinion_teeth) / 2
+drive = gear(drive_teeth, module=module, h=10, bore=7)
+  | cut(cyl(4.5, 24), at=[(17*cos(2*pi*i/5),17*sin(2*pi*i/5),0) for i in range(5)])
+  | mat("Bronze", color=(0.83, 0.47, 0.21), metallic=0.65, roughness=0.33)
+pinion = gear(pinion_teeth, module=module, h=10, bore=4)
+  | rot(0,0,180/pinion_teeth) | move(distance,0,0)
+  | mat("Steel", color=(0.55, 0.65, 0.78), metallic=0.7, roughness=0.31)

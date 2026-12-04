@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Галерея параметрических 3D-моделей, созданных в Forma">
+  <title>Forma Studio — мастерская 3D-моделей</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">◇</span> Forma<span class="brand-accent">Studio</span></div>
+    <a href="https://github.com/Mumortsev/3D_Model">Репозиторий ↗</a>
+  </header>
+  <main>
+    <header class="intro">
+      <h1>Мастерская <em>3D-моделей</em></h1>
+      <p>Параметрические объекты, созданные в Forma. Изучите геометрию в 3D и скачайте модели для своих проектов.</p>
+    </header>
+    <section class="feature" aria-labelledby="model-name">
+      <div class="stage">
+        <img id="poster" alt="">
+        <div id="canvas-host" role="group" aria-label="Интерактивная 3D-модель"></div>
+        <p id="status" role="status"></p>
+        <div class="controls" aria-label="Управление камерой">
+          <button type="button" data-action="left" aria-label="Повернуть влево">←</button>
+          <button type="button" data-action="right" aria-label="Повернуть вправо">→</button>
+          <button type="button" data-action="in" aria-label="Приблизить">+</button>
+          <button type="button" data-action="out" aria-label="Отдалить">−</button>
+          <button type="button" data-action="reset" aria-label="Сбросить вид">↺</button>
+        </div>
+      </div>
+      <div class="details">
+        <p class="technique" id="technique"></p>
+        <h2 id="model-name"></h2>
+        <p class="description" id="description"></p>
+        <dl>
+          <div><dt>Сложность</dt><dd id="level"></dd></div>
+          <div><dt>Габариты XYZ</dt><dd id="size"></dd></div>
+        </dl>
+        <div class="downloads">
+          <a id="download-glb" class="primary" download>↓ Скачать GLB</a>
+          <a id="download-png" download>↓ PNG</a>
+        </div>
+      </div>
+    </section>
+    <section class="collection" aria-labelledby="collection-title">
+      <h2 id="collection-title">Коллекция моделей</h2>
+      <div id="catalog"></div>
+    </section>
+  </main>
+  <footer>Forma Studio <span>Модели и превью созданы в Forma</span></footer>
+  <script type="module" src="/gallery/main.js"></script>
+</body>
+</html>

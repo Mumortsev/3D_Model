@@ -4,3 +4,5 @@ examples/flange.png
 examples/flange.svg
 .env
 .env.*
+
+dist/

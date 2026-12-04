@@ -1,0 +1,3 @@
+units("mm")
+ring = torus(26, 7) | smooth(angle=45)
+  | mat("Copper", color=(0.79, 0.34, 0.18), metallic=0.65, roughness=0.3)

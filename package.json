@@ -6,9 +6,21 @@
     "node": ">=18"
   },
   "scripts": {
-    "smoke": "forma eval --strict --out examples/flange.glb --render examples/flange.png --draw examples/flange.svg examples/flange.forma"
+    "smoke": "forma eval --strict --out examples/flange.glb --render examples/flange.png --draw examples/flange.svg examples/flange.forma",
+    "models": "node scripts/export-models.mjs",
+    "mcp:check": "node scripts/check-mcp.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:gallery": "node scripts/check-gallery.mjs"
   },
   "dependencies": {
-    "forma-3d": "0.4.5"
+    "forma-3d": "0.4.5",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "playwright": "1.65.2",
+    "vite": "6.4.6"
   }
 }
