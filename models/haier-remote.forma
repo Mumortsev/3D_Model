@@ -1,0 +1,120 @@
+units("mm")
+
+face = 5.5
+button_height = 1.15
+ink_z = face + button_height - 0.02
+
+def shell_outline(w, l, c, offset=0) = [
+  (-w+c,-l+offset),(w-c,-l+offset),(w-0.6173*c,-l+0.0761*c+offset),(w-0.2929*c,-l+0.2929*c+offset),(w-0.0761*c,-l+0.6173*c+offset),(w,-l+c+offset),
+  (w,l-c+offset),(w-0.0761*c,l-0.6173*c+offset),(w-0.2929*c,l-0.2929*c+offset),(w-0.6173*c,l-0.0761*c+offset),(w-c,l+offset),
+  (-w+c,l+offset),(-w+0.6173*c,l-0.0761*c+offset),(-w+0.2929*c,l-0.2929*c+offset),(-w+0.0761*c,l-0.6173*c+offset),(-w,l-c+offset),
+  (-w,-l+c+offset),(-w+0.0761*c,-l+0.6173*c+offset),(-w+0.2929*c,-l+0.2929*c+offset),(-w+0.6173*c,-l+0.0761*c+offset)
+]
+def housing(s) = s | mat("Matte charcoal",color=(0.105,0.11,0.12),roughness=0.76)
+def key(s) = s | mat("Black key",color=(0.095,0.1,0.11),roughness=0.62)
+def ivory(s) = s | mat("Warm ivory",color=(0.89,0.85,0.72),roughness=0.53)
+def ink(s) = s | mat("Light gray marking",color=(0.81,0.83,0.83),roughness=0.6)
+def quiet(s) = s | mat("Muted marking",color=(0.49,0.51,0.52),roughness=0.68)
+def red(s) = s | mat("Signal red",color=(0.94,0.17,0.17),emissive=(0.18,0.012,0.012),roughness=0.52)
+def blue(s) = s | mat("Service blue",color=(0.075,0.14,0.29),roughness=0.52)
+def silver(s) = s | mat("Satin chrome",color=(0.76,0.77,0.78),metallic=0.7,roughness=0.3)
+def disc(r,x,y,z,h) = cyl(r,h,segs=48,at=(x,y,z+h/2))
+def button(r,x,y) = disc(r,x,y,face-0.1,button_height+0.1) | bevel(top_rim,0.19,segs=2)
+def symbol(p,x,y,z) = extrude2d(p,z,z+0.11) | move(x,y,0)
+def stroke(s,x,y,z,theta=0) = box(s,0.29,0.12) | rot(0,0,theta) | move(x,y,z+0.04)
+def word(s,px,py,pz,h) = text3d(s,height=h,depth=0.13) | align(x,center,px) | align(y,center,py) | align(z,min,pz)
+
+back_shell = housing(loft([
+  (-7.2,shell_outline(12,66,8,-9)),
+  (-6.5,shell_outline(16.5,84,7,-5)),
+  (-5.0,shell_outline(20,94,5,-2)),
+  (-2.0,shell_outline(22,99,4.4)),
+  (1.0,shell_outline(22.8,100,4.4)),
+  (3.15,shell_outline(22.8,100,4.4))
+],segs=64) | smooth(angle=75))
+
+face_plate = loft([
+  (3.23,shell_outline(22.78,99.98,4.4)),
+  (4.72,shell_outline(22.72,99.9,4.4)),
+  (5.5,shell_outline(21.9,99,4.4))
+],segs=64) | mat("Front face",color=(0.125,0.129,0.137),roughness=0.73)
+seam = housing(loft([
+  (3.1,shell_outline(22.55,99.78,4.4)),
+  (3.27,shell_outline(22.55,99.78,4.4))
+],segs=64))
+
+ir_window = box(13,1.1,2.4,at=(0,99.3,1.8)) | bevel(vertical,0.45,segs=2)
+  | mat("Smoked IR window",color=(0.105,0.055,0.065),roughness=0.3)
+mic = disc(0.52,0,84,face-0.03,0.06) | mat("Mic aperture",color=(0.035,0.037,0.041),roughness=0.95)
+
+power = key(button(4.65,-13.1,84))
+power_circle = red(pipe(2.6,2.11,0.13)
+  | cut(box(1.7,2.2,0.5),at=(0,2.55,0))
+  | move(-13.1,84,ink_z+0.04))
+power_stem = red(stroke(2.4,-13.1,85.45,ink_z,90))
+
+services = key(button(4.65,-13.1,70))
+service_dot_1 = quiet(disc(0.46,-15.0,70,ink_z,0.12))
+service_dot_2 = ivory(disc(0.46,-13.73,70,ink_z,0.12))
+service_dot_3 = red(disc(0.46,-12.46,70,ink_z,0.12))
+service_dot_4 = disc(0.46,-11.19,70,ink_z,0.12) | color(0.22,0.53,0.88)
+menu = key(button(4.65,0,70))
+menu_top = ink(stroke(4.0,0,71.15,ink_z))
+menu_middle = ink(stroke(4.0,0,70,ink_z))
+menu_bottom = ink(stroke(4.0,0,68.85,ink_z))
+evo = key(button(4.65,13.1,70))
+evo_word = ink(word("EVO",13.1,70,ink_z,1.6))
+
+favorites = key(button(4.65,-13.1,55.8))
+bookmark = ink(extrude2d([(-1.5,-2.1),(0,-1.15),(1.5,-2.1),(1.5,2.1),(-1.5,2.1)],ink_z,ink_z+0.13,
+  holes=[[(-1.17,-1.47),(-1.17,1.77),(1.17,1.77),(1.17,-1.47),(0,-0.75)]]) | move(-13.1,55.8,0))
+assistant_key = ivory(button(4.9,0,55.8))
+assistant_blue = disc(1.37,-0.9,56.35,ink_z,0.13) | color(0.19,0.51,0.88)
+assistant_red = red(disc(0.67,1.24,56.1,ink_z,0.13))
+assistant_yellow = disc(0.77,0.62,54.44,ink_z,0.13) | color(1,0.68,0.18)
+assistant_green = disc(0.34,2.16,55.13,ink_z,0.13) | color(0.24,0.67,0.36)
+settings = key(button(4.65,13.1,55.8))
+settings_outline = ink(gear(8,module=0.59,h=0.13,bore=1.45) | align(z,min,ink_z) | move(13.1,55.8,0))
+settings_inner = ink(pipe(1.11,0.79,0.13) | align(z,min,ink_z) | move(13.1,55.8,0))
+
+dpad_recess = disc(18.9,0,31.8,face-0.03,0.17) | color(0.06,0.066,0.075)
+dpad_ring = key(pipe(18.45,8.85,0.72) | bevel(top_rim,0.19) | align(z,min,face+0.09) | move(0,31.8,0))
+ok = key(disc(8.42,0,31.8,face+0.10,1.02) | bevel(top_rim,0.20,segs=2))
+
+return_key = key(button(4.65,-13.1,7.8))
+return_arrow = ink(symbol([(-2.2,0),(-0.2,1.65),(0.06,1.38),(-1.45,0.20),(2,0.20),(2,-0.20),(-1.45,-0.20),(0.06,-1.38),(-0.2,-1.65)],-13.1,7.8,ink_z))
+home = ivory(button(4.9,0,7.8))
+home_icon = key(symbol([(-2.05,0.15),(0,2.12),(2.05,0.15),(2.05,-2.02),(0.72,-2.02),(0.72,-0.46),(-0.72,-0.46),(-0.72,-2.02),(-2.05,-2.02)],0,7.8,ink_z))
+tv = key(button(4.65,13.1,7.8))
+tv_screen = ink(extrude2d([(-2,-1.35),(2,-1.35),(2,1.45),(-2,1.45)],ink_z,ink_z+0.13,
+  holes=[[(-1.64,-0.99),(-1.64,1.09),(1.64,1.09),(1.64,-0.99)]]) | move(13.1,7.6,0))
+tv_antenna_left = ink(stroke(1.24,12.67,9.43,ink_z,-49))
+tv_antenna_right = ink(stroke(1.24,13.53,9.43,ink_z,49))
+
+volume_rocker = silver(box(16,3.55,1.49,at=(-9.6,-10.65,face+0.58)) | bevel(sharp,0.52,segs=2))
+channel_rocker = silver(box(16,3.55,1.49,at=(9.6,-10.65,face+0.58)) | bevel(sharp,0.52,segs=2))
+volume_divider = key(stroke(2.6,-9.6,-10.65,face+1.32,90))
+channel_divider = key(stroke(2.6,9.6,-10.65,face+1.32,90))
+volume_plus_a = quiet(stroke(3.9,-9.6,-0.7,face))
+volume_plus_b = quiet(stroke(3.9,-9.6,-0.7,face,90))
+volume_minus = quiet(stroke(3.95,-9.6,-16.2,face))
+channel_up_left = quiet(stroke(2.1,8.86,-0.82,face,42))
+channel_up_right = quiet(stroke(2.1,10.34,-0.82,face,-42))
+channel_down_left = quiet(stroke(2.1,8.86,-16.3,face,-42))
+channel_down_right = quiet(stroke(2.1,10.34,-16.3,face,42))
+mute_speaker = quiet(symbol([(-1.65,-0.67),(-0.75,-0.67),(0.49,-1.7),(0.49,1.7),(-0.75,0.67),(-1.65,0.67)],-9.6,-6.0,face))
+mute_slash = quiet(stroke(3.72,-9.14,-6.0,face,56))
+input_frame = quiet(extrude2d([(-1.85,-1.5),(1.85,-1.5),(1.85,1.5),(-1.85,1.5)],face,face+0.12,
+  holes=[[(-1.55,-1.2),(-1.55,1.2),(1.55,1.2),(1.55,-1.2)]]) | move(9.6,-6.0,0))
+input_arrow = quiet(symbol([(-2.55,-0.14),(0.06,-0.14),(-0.53,-0.67),(-0.34,-0.86),(0.65,0),(-0.34,0.86),(-0.53,0.67),(0.06,0.14),(-2.55,0.14)],9.6,-6.0,face+0.10))
+
+youtube = ivory(button(4.98,-12.8,-25.1))
+youtube_red = red(box(6.48,4.14,0.19,at=(-12.8,-25.1,ink_z+0.08)) | bevel(vertical,0.94,segs=2))
+youtube_play = ivory(symbol([(-0.79,-0.99),(1.05,0),(-0.79,0.99)],-12.8,-25.1,ink_z+0.17))
+netflix = ivory(button(5.96,0,-25.1))
+netflix_word = red(word("NETFLIX",0,-25.1,ink_z,1.77))
+okko = blue(button(4.99,13,-25.1))
+okko_word = ink(word("okko",13,-25.1,ink_z,2))
+okko_accent = ink(stroke(1.4,10.75,-23.73,ink_z,12))
+
+haier_word = quiet(word("Haier",0,-77,face-0.01,4.9))
